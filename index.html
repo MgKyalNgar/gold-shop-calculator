@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="my">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Gold Shop Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Serif+Myanmar:wght@600;700&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf5ea;
+        --bg-deep: #f3ead3;
+        --card: #fffdf6;
+        --card-edge: #e3d3a8;
+        --ink: #2b1d08;
+        --ink-soft: #6b5732;
+        --gold: #b8860b;
+        --gold-bright: #d4a017;
+        --gold-pale: #f6e7bd;
+        --maroon: #7a1f1f;
+        --maroon-soft: #f7e8e4;
+        --field: #fffaf0;
+        --field-edge: #d9c48c;
+        --result-bg: #2e1f0e;
+        --result-ink: #fdf6df;
+        --result-soft: #d8c491;
+        --result-gold: #f0c94e;
+        --shadow: 0 10px 30px rgba(90, 62, 10, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17110a;
+          --bg-deep: #100c06;
+          --card: #241a0f;
+          --card-edge: #4d3a17;
+          --ink: #f3e9cf;
+          --ink-soft: #c3ab74;
+          --gold: #d4a017;
+          --gold-bright: #f0c94e;
+          --gold-pale: #3a2c12;
+          --maroon: #e08a7d;
+          --maroon-soft: #3a1d18;
+          --field: #1d1509;
+          --field-edge: #5c4718;
+          --result-bg: #0f0a04;
+          --result-ink: #fdf6df;
+          --result-soft: #c9b183;
+          --result-gold: #f0c94e;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Noto Sans Myanmar", system-ui, sans-serif;
+        background:
+          radial-gradient(120% 60% at 50% -10%, var(--bg-deep), transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      .wrap { max-width: 620px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; padding: 10px 0 4px; }
+      .crest {
+        width: 58px; height: 58px; margin: 0 auto 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffe9a3, var(--gold-bright) 55%, var(--gold));
+        display: grid; place-items: center;
+        box-shadow: 0 4px 14px rgba(150, 105, 10, .4), inset 0 0 0 3px rgba(255, 255, 255, .35);
+      }
+      .crest svg { width: 30px; height: 30px; }
+      h1 {
+        font-family: "Noto Serif Myanmar", serif;
+        font-size: 1.65rem; margin: 0; letter-spacing: .01em;
+      }
+      .sub { color: var(--ink-soft); font-size: .92rem; margin-top: 2px; }
+      .beta {
+        display: inline-block; margin-top: 8px; padding: 2px 12px;
+        font-size: .75rem; font-weight: 600; letter-spacing: .06em;
+        color: var(--maroon); background: var(--maroon-soft);
+        border: 1px solid currentColor; border-radius: 999px;
+      }
+      .rule {
+        height: 3px; margin: 18px auto 0; max-width: 340px; border-radius: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold-bright), var(--gold), var(--gold-bright), transparent);
+      }
+
+      /* ---------- Cards ---------- */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--card-edge);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 18px 16px;
+        margin-top: 16px;
+      }
+      .card h2 {
+        font-size: 1rem; margin: 0 0 12px; font-weight: 700;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .card h2 .dot {
+        width: 9px; height: 9px; border-radius: 50%; flex: none;
+        background: radial-gradient(circle at 35% 30%, #ffe9a3, var(--gold));
+        box-shadow: 0 0 0 3px var(--gold-pale);
+      }
+      label.field-label { display: block; font-size: .85rem; color: var(--ink-soft); margin-bottom: 6px; font-weight: 600; }
+
+      input[type="number"], input[type="text"] {
+        width: 100%;
+        font: inherit; font-size: 1.05rem; font-weight: 600;
+        color: var(--ink);
+        background: var(--field);
+        border: 1.5px solid var(--field-edge);
+        border-radius: 10px;
+        padding: 10px 12px;
+        min-height: 48px;
+      }
+      input:focus { outline: 2px solid var(--gold-bright); outline-offset: 1px; border-color: var(--gold); }
+      .num { font-family: "IBM Plex Sans", "Noto Sans Myanmar", sans-serif; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; letter-spacing: 0; }
+
+      .price-input { position: relative; }
+      .price-input input { font-size: 1.35rem; padding-right: 64px; text-align: right; }
+      .price-input .unit {
+        position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+        color: var(--ink-soft); font-weight: 600; font-size: .95rem; pointer-events: none;
+      }
+      .hint { font-size: .8rem; color: var(--ink-soft); margin-top: 6px; }
+
+      /* ---------- Market prices (API) ---------- */
+      .market {
+        margin-top: 16px; padding-top: 14px;
+        border-top: 1px dashed var(--field-edge);
+      }
+      .market-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .market-title { font-size: .92rem; font-weight: 700; }
+      .market-title .live-dot {
+        display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+        background: #2e9e4f; margin-right: 6px; vertical-align: 2px;
+      }
+      .refresh-btn {
+        font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+        padding: 6px 12px; min-height: 38px; border-radius: 999px;
+        border: 1.5px solid var(--field-edge); background: var(--field); color: var(--ink);
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+
+      /* ---------- Animated icons (useanimations / Lottie) ---------- */
+      .lottie-slot { display: none; width: 24px; height: 24px; flex: none; }
+      .lottie-slot.on { display: inline-block; }
+      .lottie-slot[hidden] { display: none !important; }
+      .lottie-slot svg { display: block; width: 100% !important; height: 100% !important; }
+      #lotRefresh { color: var(--gold); }
+      #lotLoading { color: var(--gold); }
+      #lotCheck { color: var(--result-gold); width: 32px; height: 32px; }
+      .refresh-btn:disabled { opacity: .55; cursor: default; }
+      .market-status { margin-top: 10px; font-size: .9rem; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; }
+      .market-status[hidden] { display: none; }
+      .market-status.is-error { color: var(--maroon); font-weight: 600; }
+      .market-rows { margin-top: 10px; display: grid; gap: 8px; }
+      .market-row {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: var(--gold-pale); border: 1px solid var(--field-edge);
+        border-radius: 10px; padding: 10px 12px;
+      }
+      .market-row .m-label { font-weight: 700; font-size: .92rem; flex: 1 1 130px; }
+      .market-row .m-prices { font-size: .92rem; flex: 1 1 auto; }
+      .market-row .m-prices b { color: var(--gold); }
+      .market-row .m-prices .buy { color: var(--ink-soft); }
+      .use-btn {
+        font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+        padding: 8px 14px; min-height: 44px; border-radius: 999px; border: 0;
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color: #fff8e1; box-shadow: 0 3px 10px rgba(150, 105, 10, .3);
+        flex: none;
+      }
+      .use-btn:active { transform: translateY(1px); }
+      .market-meta { margin-top: 10px; font-size: .82rem; color: var(--ink-soft); }
+      .market-credit { margin-top: 4px; font-size: .8rem; color: var(--ink-soft); }
+      .market-credit a { color: var(--gold); font-weight: 600; }
+
+      /* ---------- Type chips ---------- */
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        font: inherit; font-weight: 600; font-size: .95rem;
+        padding: 8px 14px; min-height: 44px;
+        border-radius: 999px; cursor: pointer;
+        color: var(--ink);
+        background: var(--field);
+        border: 1.5px solid var(--field-edge);
+      }
+      .chip[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        border-color: var(--gold);
+        color: #fff8e1;
+        box-shadow: 0 3px 10px rgba(150, 105, 10, .35);
+      }
+      .type-price { margin-top: 12px; font-size: .95rem; }
+      .type-price b { color: var(--gold); font-size: 1.05rem; }
+
+      /* ---------- Weight inputs ---------- */
+      .unit-switch {
+        display: flex; background: var(--field); border: 1.5px solid var(--field-edge);
+        border-radius: 999px; padding: 4px; gap: 4px; margin-bottom: 14px;
+      }
+      .unit-switch button {
+        flex: 1; font: inherit; font-weight: 700; font-size: .92rem;
+        padding: 9px 8px; min-height: 44px; border: 0; border-radius: 999px;
+        background: transparent; color: var(--ink-soft); cursor: pointer; line-height: 1.3;
+      }
+      .unit-switch button small { display: block; font-weight: 500; font-size: .72rem; opacity: .85; margin-top: 1px; }
+      .unit-switch button[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color: #fff8e1; box-shadow: 0 3px 10px rgba(150, 105, 10, .35);
+      }
+      .weight-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: stretch; }
+      .weight-grid > div { display: flex; flex-direction: column; }
+      .weight-grid label.field-label { flex: 1 1 auto; line-height: 1.4; }
+      .weight-grid label.field-label small { display: block; font-weight: 500; font-size: .72rem; opacity: .85; margin-top: 1px; }
+      .weight-grid input { text-align: center; font-size: 1.2rem; margin-top: auto; }
+      .gram-input { position: relative; }
+      .gram-input input { font-size: 1.45rem; text-align: center; padding-right: 52px; padding-left: 52px; }
+      .gram-input .unit {
+        position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+        color: var(--ink-soft); font-weight: 700; font-size: 1.05rem; pointer-events: none;
+      }
+      .gram-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .gram-quick button {
+        font: inherit; font-size: .82rem; font-weight: 600; padding: 6px 10px; min-height: 36px;
+        border-radius: 999px; border: 1px solid var(--field-edge); background: var(--card);
+        color: var(--ink-soft); cursor: pointer;
+      }
+      .weight-total {
+        margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+        background: var(--gold-pale); font-size: .92rem;
+        display: flex; flex-wrap: wrap; gap: 4px 18px;
+      }
+      .weight-total b { color: var(--ink); }
+
+      /* ---------- Result ---------- */
+      .result {
+        margin-top: 16px; border-radius: 14px; overflow: hidden;
+        background: var(--result-bg); color: var(--result-ink);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--gold);
+      }
+      .result-head {
+        padding: 16px 18px 6px; text-align: center;
+      }
+      .result-head .lbl { font-size: .88rem; color: var(--result-soft); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .total {
+        font-family: "IBM Plex Sans", "Noto Sans Myanmar", sans-serif;
+        font-size: 2.3rem; font-weight: 700; color: var(--result-gold);
+        line-height: 1.2; margin: 2px 0 0; word-break: break-word;
+      }
+      .total .kyat { font-size: 1.1rem; font-family: "Noto Sans Myanmar", sans-serif; font-weight: 600; }
+      .result table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+      .result td {
+        padding: 9px 18px; font-size: .95rem;
+        border-top: 1px solid rgba(240, 201, 78, .18);
+      }
+      .result td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+      .result td:first-child { color: var(--result-soft); }
+      .result tr.grand td { color: var(--result-gold); font-weight: 700; border-top: 1.5px solid rgba(240, 201, 78, .45); }
+      .result tr.grand td:first-child { color: var(--result-gold); }
+
+      /* ---------- Reference table ---------- */
+      .ref-wrap { overflow-x: auto; }
+      table.ref { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 0; }
+      table.ref th, table.ref td { padding: 8px 6px; text-align: right; }
+      table.ref th { color: var(--ink-soft); font-size: .8rem; border-bottom: 2px solid var(--card-edge); }
+      table.ref td { border-bottom: 1px solid var(--card-edge); font-variant-numeric: tabular-nums; }
+      table.ref th:first-child, table.ref td:first-child { text-align: left; font-weight: 600; }
+      table.ref tr.active td { background: var(--gold-pale); }
+      table.ref tr.active td:first-child { color: var(--gold); }
+
+      footer { text-align: center; color: var(--ink-soft); font-size: .8rem; margin-top: 22px; }
+      .beta-foot { font-size: .72rem; letter-spacing: .05em; font-weight: 600; }
+      .empty-note { text-align: center; color: var(--result-soft); padding: 4px 18px 16px; font-size: .9rem; }
+
+      @media (max-width: 420px) {
+        .total { font-size: 1.9rem; }
+        .weight-grid { gap: 8px; }
+        h1 { font-size: 1.45rem; }
+        table.ref { font-size: .78rem; }
+        table.ref th, table.ref td { padding: 7px 4px; }
+        table.ref th { font-size: .7rem; }
+        .unit-switch button { font-size: .86rem; }
+        .weight-grid label.field-label { font-size: .8rem; }
+        .weight-grid label.field-label small { font-size: .68rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h10l4 6-9 12L3 9l4-6z" fill="#fff8e1" opacity=".95"/><path d="M3 9h18M12 21L8.5 9 12 3l3.5 6L12 21" stroke="#8a6108" stroke-width="1.1" stroke-linejoin="round"/></svg>
+        </div>
+        <h1>ရွှေဆိုင် ဈေးတွက်စက်</h1>
+        <p class="sub">ကျပ်သား · ပဲ · ရွေး · ဂရမ် (g) — ယူနစ် နှစ်မျိုးလုံးဖြင့် တွက်ချက်သည်</p>
+        <span class="beta">BETA 2</span>
+        <div class="rule" aria-hidden="true"></div>
+      </header>
+
+      <!-- ပေါက်ဈေး -->
+      <section class="card" aria-labelledby="h-price">
+        <h2 id="h-price"><span class="dot"></span>ဒီနေ့ ပေါက်ဈေး</h2>
+        <label class="field-label" for="price">အခေါက်ရွှေ (၁၆ ပဲ / 24K) — တစ်ကျပ်သား ဈေး</label>
+        <div class="price-input">
+          <input class="num" type="number" id="price" inputmode="decimal" min="0" step="any" placeholder="ဥပမာ 10000000" />
+          <span class="unit">ကျပ်</span>
+        </div>
+        <p class="hint">ဆိုင်ရဲ့ ဒီနေ့ တစ်ကျပ်သား ရောင်းဈေးကို ထည့်ပါ။ အမျိုးအစားအလိုက် ဈေးကို အလိုအလျောက် တွက်ပေးမည်။</p>
+
+        <!-- ဈေးကွက် ပေါက်ဈေး (myanmargoldprice.com API) -->
+        <div class="market" aria-labelledby="h-market">
+          <div class="market-head">
+            <span class="market-title" id="h-market"><span class="live-dot" aria-hidden="true"></span>ဈေးကွက် ပေါက်ဈေး</span>
+            <button type="button" class="refresh-btn" id="marketRefresh"><span class="lottie-slot" id="lotRefresh" aria-hidden="true"></span>ပြန်ဖတ်မယ်</button>
+          </div>
+          <p class="market-status" id="marketStatus" role="status"><span class="lottie-slot" id="lotLoading" aria-hidden="true" hidden></span><span id="marketStatusText">ဈေးနှုန်းများ ဖတ်နေသည်…</span></p>
+          <div class="market-rows" id="marketRows" hidden>
+            <div class="market-row">
+              <span class="m-label">၁၆ ပဲ စနစ်ဟောင်း</span>
+              <span class="m-prices">ရောင်း <b class="num" id="mOldSell">–</b> ကျပ်<br /><span class="buy">ဝယ် <span class="num" id="mOldBuy">–</span> ကျပ်</span></span>
+              <button type="button" class="use-btn" id="useOld">ဒီဈေးသုံးမယ်</button>
+            </div>
+            <div class="market-row">
+              <span class="m-label">၁၆ ပဲ စနစ်သစ်</span>
+              <span class="m-prices">ရောင်း <b class="num" id="mNewSell">–</b> ကျပ်<br /><span class="buy">ဝယ် <span class="num" id="mNewBuy">–</span> ကျပ်</span></span>
+              <button type="button" class="use-btn" id="useNew">ဒီဈေးသုံးမယ်</button>
+            </div>
+            <div class="market-row">
+              <span class="m-label">၁၅ ပဲ</span>
+              <span class="m-prices">ရောင်း <b class="num" id="m15Sell">–</b> ကျပ်<br /><span class="buy">ဝယ် <span class="num" id="m15Buy">–</span> ကျပ်</span></span>
+              <button type="button" class="use-btn" id="use15">ဒီဈေးသုံးမယ်</button>
+            </div>
+            <div class="market-row">
+              <span class="m-label">YGEA ရည်ညွှန်းဈေး</span>
+              <span class="m-prices"><b class="num" id="mRef">–</b> ကျပ်</span>
+            </div>
+          </div>
+          <p class="market-meta" id="marketMeta" hidden></p>
+          <p class="market-credit">ဈေးနှုန်းရင်းမြစ်: <a href="https://www.myanmargoldprice.com/" target="_blank" rel="noopener">myanmargoldprice.com</a></p>
+        </div>
+      </section>
+
+      <!-- အမျိုးအစား -->
+      <section class="card" aria-labelledby="h-type">
+        <h2 id="h-type"><span class="dot"></span>ရွှေ အမျိုးအစား</h2>
+        <div class="chips" id="chips" role="group" aria-label="ရွှေ အမျိုးအစား ရွေးရန်"></div>
+        <p class="type-price" id="typePrice"></p>
+      </section>
+
+      <!-- အလေးချိန် -->
+      <section class="card" aria-labelledby="h-weight">
+        <h2 id="h-weight"><span class="dot"></span>အလေးချိန်</h2>
+
+        <div class="unit-switch" role="group" aria-label="အလေးချိန် ယူနစ် ပြောင်းရန်">
+          <button type="button" id="switchMy" aria-pressed="true">မြန်မာ ယူနစ်<small>ကျပ်သား · ပဲ · ရွေး</small></button>
+          <button type="button" id="switchGram" aria-pressed="false">ဂရမ် (g)<small>ကတ္တား g နဲ့ ချိန်ရင်</small></button>
+        </div>
+
+        <div id="myWrap">
+          <div class="weight-grid">
+            <div>
+              <label class="field-label" for="kyat">ကျပ်သား</label>
+              <input class="num" type="number" id="kyat" inputmode="decimal" min="0" step="any" value="0" />
+            </div>
+            <div>
+              <label class="field-label" for="pe">ပဲ<small>၁၆ ပဲ = ၁ ကျပ်</small></label>
+              <input class="num" type="number" id="pe" inputmode="decimal" min="0" step="any" value="0" />
+            </div>
+            <div>
+              <label class="field-label" for="yway">ရွေး<small>၈ ရွေး = ၁ ပဲ</small></label>
+              <input class="num" type="number" id="yway" inputmode="decimal" min="0" step="any" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div id="gramWrap" hidden>
+          <label class="field-label" for="gram">အလေးချိန် — ဂရမ် (g) နဲ့ ထည့်ပါ</label>
+          <div class="gram-input">
+            <input class="num" type="number" id="gram" inputmode="decimal" min="0" step="any" placeholder="ဥပမာ 16.33" />
+            <span class="unit">g</span>
+          </div>
+          <div class="gram-quick" aria-label="အမြန် ဂရမ် ရွေးရန်">
+            <button type="button" data-gram="16.3293">၁ ကျပ်သား</button>
+            <button type="button" data-gram="8.1647">၈ ပဲ (½ ကျပ်)</button>
+            <button type="button" data-gram="4.0823">၄ ပဲ (¼ ကျပ်)</button>
+            <button type="button" data-gram="1.0206">၁ ပဲ</button>
+          </div>
+          <p class="hint">ကတ္တားမှာ ပြတဲ့ g အတိုင်း ထည့်ရုံပဲ — ကျပ်သား/ပဲ/ရွေး အဖြစ် အလိုအလျောက် ပြောင်းတွက်ပေးမည်။</p>
+        </div>
+
+        <div class="weight-total" id="weightTotal"></div>
+        <div style="margin-top:14px">
+          <label class="field-label" for="making">လက်ခ (လုပ်အားခ) — စုစုပေါင်း ကျပ်</label>
+          <input class="num" type="number" id="making" inputmode="decimal" min="0" step="any" value="0" style="text-align:right" />
+        </div>
+      </section>
+
+      <!-- ရလဒ် -->
+      <section class="result" aria-labelledby="h-result">
+        <div class="result-head">
+          <div class="lbl" id="h-result"><span class="lottie-slot" id="lotCheck" aria-hidden="true" hidden></span>စုစုပေါင်း ကျသင့်ငွေ</div>
+          <div class="total"><span class="num" id="totalPrice">0</span> <span class="kyat">ကျပ်</span></div>
+        </div>
+        <p class="empty-note" id="emptyNote">ပေါက်ဈေးနှင့် အလေးချိန် ထည့်လိုက်တာနဲ့ ရလဒ် ချက်ချင်း ပေါ်လာမည်။</p>
+        <table id="breakdown" hidden>
+          <tbody>
+            <tr><td>ရွှေ တန်ဖိုး</td><td class="num" id="bdGold">–</td></tr>
+            <tr><td>လက်ခ</td><td class="num" id="bdMaking">–</td></tr>
+            <tr class="grand"><td>စုစုပေါင်း</td><td class="num" id="bdTotal">–</td></tr>
+            <tr><td>အလေးချိန် (ကျပ်သား)</td><td class="num" id="bdKyat">–</td></tr>
+            <tr><td>အလေးချိန် (ဂရမ်)</td><td class="num" id="bdGram">–</td></tr>
+            <tr><td>တစ်ဂရမ် ဈေး</td><td class="num" id="bdPerGram">–</td></tr>
+            <tr><td>တစ်ပဲ ဈေး</td><td class="num" id="bdPe">–</td></tr>
+            <tr><td>တစ်ရွေး ဈေး</td><td class="num" id="bdYway">–</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ဈေးနှုန်း ဇယား -->
+      <section class="card" aria-labelledby="h-ref">
+        <h2 id="h-ref"><span class="dot"></span>အမျိုးအစားအလိုက် ဈေးနှုန်းဇယား</h2>
+        <div class="ref-wrap">
+          <table class="ref">
+            <thead>
+              <tr><th>အမျိုးအစား</th><th>တစ်ကျပ်သား</th><th>တစ်ပဲ</th><th>တစ်ရွေး</th><th>တစ်ဂရမ်</th></tr>
+            </thead>
+            <tbody id="refBody"></tbody>
+          </table>
+        </div>
+        <p class="hint">ပေါက်ဈေး ထည့်လိုက်တာနဲ့ ဇယား အလိုအလျောက် ပြည့်လာမည်။</p>
+      </section>
+
+      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 2</span></footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie.min.js"></script>
+    <script>
+      var GRAM_PER_KYAT = 16.3293;
+
+      var TYPES = [
+        { id: "p16", label: "၁၆ ပဲ · 24K", frac: 16 / 16 },
+        { id: "p15", label: "၁၅ ပဲ", frac: 15 / 16 },
+        { id: "p14", label: "၁၄ ပဲ", frac: 14 / 16 },
+        { id: "k22", label: "22K", frac: 22 / 24 },
+        { id: "k21", label: "21K", frac: 21 / 24 },
+        { id: "k18", label: "18K", frac: 18 / 24 },
+        { id: "k14", label: "14K", frac: 14 / 24 }
+      ];
+      var selected = TYPES[0];
+      var weightMode = "my"; // "my" = ကျပ်/ပဲ/ရွေး, "gram" = ဂရမ်
+
+      var $ = function (id) { return document.getElementById(id); };
+      var els = {
+        price: $("price"), kyat: $("kyat"), pe: $("pe"), yway: $("yway"), gram: $("gram"), making: $("making"),
+        chips: $("chips"), typePrice: $("typePrice"), weightTotal: $("weightTotal"),
+        totalPrice: $("totalPrice"), emptyNote: $("emptyNote"), breakdown: $("breakdown"),
+        bdGold: $("bdGold"), bdMaking: $("bdMaking"), bdTotal: $("bdTotal"),
+        bdKyat: $("bdKyat"), bdGram: $("bdGram"), bdPerGram: $("bdPerGram"), bdPe: $("bdPe"), bdYway: $("bdYway"),
+        refBody: $("refBody"),
+        myWrap: $("myWrap"), gramWrap: $("gramWrap"),
+        switchMy: $("switchMy"), switchGram: $("switchGram")
+      };
+
+      function num(v) {
+        var n = parseFloat(v);
+        return isNaN(n) || n < 0 ? 0 : n;
+      }
+      function fmt(n) {
+        return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+      function fmt2(n) {
+        return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+      function fmt4(n) {
+        return n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+      }
+
+      // Build type chips
+      var chipBtns = {};
+      function selectType(t) {
+        selected = t;
+        for (var id in chipBtns) {
+          chipBtns[id].setAttribute("aria-pressed", id === t.id ? "true" : "false");
+        }
+      }
+      TYPES.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = t.label;
+        b.setAttribute("aria-pressed", t === selected ? "true" : "false");
+        b.addEventListener("click", function () {
+          selectType(t);
+          calc();
+        });
+        chipBtns[t.id] = b;
+        els.chips.appendChild(b);
+      });
+      function typeById(id) {
+        for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
+        return TYPES[0];
+      }
+
+      /* ---------- Animated icons — useanimations.com (Lottie) ----------
+         lottie-web မ load ရရင် / reduced-motion ဆိုရင် slot တွေ လုံးဝ မပေါ်ဘူး —
+         ခလုတ်နဲ့ စာသားတွေက အရင်အတိုင်း အလုပ်လုပ်တယ် (fallback) */
+      var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      var refreshAnim = null, checkAnim = null, loadingAnim = null;
+      var lastResultKey = null;
+
+      function colorizeIcon(el) {
+        // Lottie JSON က အနက်ရောင် fixed ဖြစ်လို့ currentColor လိုက်အောင် ပြန်ချိန်တယ်
+        var nodes = el.querySelectorAll("svg *");
+        for (var i = 0; i < nodes.length; i++) {
+          var s = nodes[i].getAttribute("stroke");
+          if (s && s !== "none") nodes[i].setAttribute("stroke", "currentColor");
+          var f = nodes[i].getAttribute("fill");
+          if (f && f !== "none") nodes[i].setAttribute("fill", "currentColor");
+        }
+      }
+      function makeAnim(id, name, loop, autoplay) {
+        var el = $(id);
+        if (!el || reduceMotion || !window.lottie) return null;
+        try {
+          var a = window.lottie.loadAnimation({
+            container: el, renderer: "svg", loop: !!loop, autoplay: !!autoplay,
+            path: "https://useanimations.com/icons/" + name + ".json"
+          });
+          a.addEventListener("DOMLoaded", function () {
+            colorizeIcon(el);
+            el.classList.add("on");
+          });
+          return a;
+        } catch (e) { return null; }
+      }
+      function replayCheck() {
+        if (checkAnim) { try { checkAnim.goToAndPlay(0, true); } catch (e) {} }
+      }
+      refreshAnim = makeAnim("lotRefresh", "refresh", false);
+      checkAnim = makeAnim("lotCheck", "checkmark", true, true);
+      loadingAnim = makeAnim("lotLoading", "loading", true);
+
+      function currentTotalKyat() {
+        if (weightMode === "gram") {
+          return num(els.gram.value) / GRAM_PER_KYAT;
+        }
+        return num(els.kyat.value) + num(els.pe.value) / 16 + num(els.yway.value) / 128;
+      }
+
+      function setWeightMode(mode) {
+        if (mode === weightMode) return;
+        // ပြောင်းတဲ့အခါ အလေးချိန် မပျောက်အောင် တန်ဖိုးကို ယူနစ်သစ်ဆီ ပြောင်းပေးတယ်
+        var totalKyat = currentTotalKyat();
+        weightMode = mode;
+        if (mode === "gram") {
+          var g = totalKyat * GRAM_PER_KYAT;
+          els.gram.value = g > 0 ? String(parseFloat(g.toFixed(4))) : "";
+        } else {
+          var totalYwayF = totalKyat * 128;
+          var nK = Math.floor(totalYwayF / 128);
+          var rem1 = totalYwayF - nK * 128;
+          var nP = Math.floor(rem1 / 8);
+          var nY = rem1 - nP * 8;
+          els.kyat.value = nK;
+          els.pe.value = nP;
+          els.yway.value = nY > 0 ? String(parseFloat(nY.toFixed(2))) : 0;
+        }
+        els.myWrap.hidden = mode !== "my";
+        els.gramWrap.hidden = mode !== "gram";
+        els.switchMy.setAttribute("aria-pressed", mode === "my" ? "true" : "false");
+        els.switchGram.setAttribute("aria-pressed", mode === "gram" ? "true" : "false");
+        calc();
+        if (mode === "gram") els.gram.focus();
+      }
+
+      els.switchMy.addEventListener("click", function () { setWeightMode("my"); });
+      els.switchGram.addEventListener("click", function () { setWeightMode("gram"); });
+
+      // Gram quick chips
+      var quickBtns = document.querySelectorAll("[data-gram]");
+      for (var qi = 0; qi < quickBtns.length; qi++) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            els.gram.value = btn.getAttribute("data-gram");
+            calc();
+          });
+        })(quickBtns[qi]);
+      }
+
+      function calc() {
+        var P = num(els.price.value);
+        var making = num(els.making.value);
+
+        var totalKyat = currentTotalKyat();
+        var grams = totalKyat * GRAM_PER_KYAT;
+        var typePricePerKyat = P * selected.frac;
+
+        // Normalized weight text (ကျပ် / ပဲ / ရွေး)
+        var totalYway = Math.round(totalKyat * 128);
+        var nK = Math.floor(totalYway / 128);
+        var nP = Math.floor((totalYway % 128) / 8);
+        var nY = totalYway % 8;
+        var parts = [];
+        if (nK) parts.push(nK + " ကျပ်သား");
+        if (nP) parts.push(nP + " ပဲ");
+        if (nY) parts.push(nY + " ရွေး");
+        els.weightTotal.innerHTML =
+          "<span>စုစုပေါင်း: <b>" + (parts.length ? parts.join(" ") : "0 ရွေး") + "</b></span>" +
+          "<span>ကျပ်သား: <b class='num'>" + fmt4(totalKyat) + "</b></span>" +
+          "<span>ဂရမ်: <b class='num'>" + fmt2(grams) + " g</b></span>" +
+          (weightMode === "gram" && grams > 0 ? "<span>· g နဲ့ ထည့်ထားသည်</span>" : "");
+
+        // Selected type price line
+        if (P > 0) {
+          els.typePrice.innerHTML = selected.label + " တစ်ကျပ်သား ဈေး: <b class='num'>" + fmt(typePricePerKyat) + " ကျပ်</b>";
+        } else {
+          els.typePrice.textContent = "ပေါက်ဈေး ထည့်လိုက်တာနဲ့ ဒီအမျိုးအစားရဲ့ တစ်ကျပ်သား ဈေး ပေါ်လာမည်။";
+        }
+
+        var goldValue = totalKyat * typePricePerKyat;
+        var total = goldValue + making;
+
+        els.totalPrice.textContent = fmt(total);
+        var hasResult = P > 0 && totalKyat > 0;
+        els.emptyNote.hidden = hasResult;
+        els.breakdown.hidden = !hasResult;
+        // checkmark က ရလဒ် ရှိမှသာ ပေါ်တယ် — ရလဒ် မရှိရင် လုံးဝ hidden
+        var checkEl = $("lotCheck");
+        if (hasResult) {
+          checkEl.hidden = false;
+          // ရလဒ် အသစ် ထွက်တိုင်း loop ကို အစကနေ ပြန်စတယ်
+          var resultKey = fmt(total);
+          if (resultKey !== lastResultKey) { lastResultKey = resultKey; replayCheck(); }
+        } else {
+          lastResultKey = null;
+          checkEl.hidden = true;
+          if (checkAnim) { try { checkAnim.stop(); } catch (e) {} }
+        }
+        if (hasResult) {
+          els.bdGold.textContent = fmt(goldValue) + " ကျပ်";
+          els.bdMaking.textContent = fmt(making) + " ကျပ်";
+          els.bdTotal.textContent = fmt(total) + " ကျပ်";
+          els.bdKyat.textContent = fmt4(totalKyat);
+          els.bdGram.textContent = fmt2(grams) + " g";
+          els.bdPerGram.textContent = fmt(typePricePerKyat / GRAM_PER_KYAT) + " ကျပ်";
+          els.bdPe.textContent = fmt(typePricePerKyat / 16) + " ကျပ်";
+          els.bdYway.textContent = fmt(typePricePerKyat / 128) + " ကျပ်";
+        }
+
+        // Reference table
+        var html = "";
+        TYPES.forEach(function (t) {
+          var pk = P * t.frac;
+          html += "<tr" + (t === selected ? " class='active'" : "") + ">" +
+            "<td>" + t.label + "</td>" +
+            "<td class='num'>" + (P > 0 ? fmt(pk) : "–") + "</td>" +
+            "<td class='num'>" + (P > 0 ? fmt(pk / 16) : "–") + "</td>" +
+            "<td class='num'>" + (P > 0 ? fmt(pk / 128) : "–") + "</td>" +
+            "<td class='num'>" + (P > 0 ? fmt(pk / GRAM_PER_KYAT) : "–") + "</td></tr>";
+        });
+        els.refBody.innerHTML = html;
+      }
+
+      ["price", "kyat", "pe", "yway", "gram", "making"].forEach(function (id) {
+        els[id].addEventListener("input", calc);
+      });
+      calc();
+
+      /* ---------- ဈေးကွက် ပေါက်ဈေး — myanmargoldprice.com API ---------- */
+      var MARKET_API = "https://script.google.com/macros/s/AKfycbyjV6gBbY0d67zoxkjL6_88pmgZIn0BMnY9XbZcOszsFZPWsL9pj9s3q66bmQNl3Cu9/exec";
+      var market = {
+        status: $("marketStatus"), statusText: $("marketStatusText"), loading: $("lotLoading"),
+        rows: $("marketRows"), meta: $("marketMeta"),
+        refresh: $("marketRefresh"),
+        oldSell: $("mOldSell"), oldBuy: $("mOldBuy"),
+        newSell: $("mNewSell"), newBuy: $("mNewBuy"),
+        s15Sell: $("m15Sell"), s15Buy: $("m15Buy"), ref: $("mRef"),
+        latest: null
+      };
+
+      function apiNum(v) {
+        // API က ဂဏန်းကို "10,250,000" လို comma နဲ့လည်း ပို့နိုင်တယ်
+        var n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.]/g, ""));
+        return isNaN(n) ? 0 : n;
+      }
+      function showPrice(el, v) {
+        el.textContent = v > 0 ? fmt(v) : "–";
+      }
+
+      function applyMarketPrice(sellPrice, typeId) {
+        if (!(sellPrice > 0)) return;
+        var t = typeById(typeId);
+        // ဈေးအကွက်က ၁၆ ပဲ အခြေခံဈေး ဖြစ်လို့ — ရွေးထားတဲ့ အမျိုးအစားရဲ့
+        // တစ်ကျပ်သားဈေးက ဈေးကွက်ရောင်းဈေးနဲ့ အတိအကျ တူအောင် အခြေခံဈေးကို ပြန်တွက်ထည့်တယ်
+        // (ဥပမာ ၁၅ ပဲ ဆိုရင် အခြေခံဈေး = ရောင်းဈေး × 16/15)
+        els.price.value = Math.round(sellPrice / t.frac);
+        selectType(t);
+        calc();
+        els.price.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+
+      function fetchMarket() {
+        market.refresh.disabled = true;
+        market.status.hidden = false;
+        market.status.classList.remove("is-error");
+        market.statusText.textContent = "ဈေးနှုန်းများ ဖတ်နေသည်…";
+        // ဖတ်နေတုန်း loading icon loop လည်နေမယ်
+        market.loading.hidden = false;
+        if (loadingAnim) { try { loadingAnim.goToAndPlay(0, true); } catch (e) {} }
+        fetch(MARKET_API, { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            // တိုက်ရိုက်စစ်ထားတဲ့ ပုံစံ: { prices: [ {date, time, sell16, buy16,
+            // sellNew16, buyNew16, sell15, buy15}, ... ], ygea: {sell, buy} }
+            // (array သီးသန့် / field နာမည်ဟောင်းတွေကိုလည်း အရန် လက်ခံထားတယ်)
+            var rows = Array.isArray(data) ? data : (data && (data.prices || data.data || data.rows));
+            if (!rows || !rows.length) throw new Error("empty");
+            // နောက်ဆုံး မှတ်တမ်း = ရက်စွဲ+အချိန် အနောက်ဆုံး row (row အစီအစဉ် ပုံစံ နှစ်မျိုးလုံး အလုပ်ဖြစ်အောင်)
+            var r = null, best = -Infinity;
+            for (var i = 0; i < rows.length; i++) {
+              var ts = Date.parse(String(rows[i].date || "") + " " + String(rows[i].time || ""));
+              if (!isNaN(ts) && ts > best) { best = ts; r = rows[i]; }
+            }
+            if (!r) r = Array.isArray(data) ? rows[rows.length - 1] : rows[0];
+            function pick(row, names) {
+              for (var j = 0; j < names.length; j++) {
+                if (row[names[j]] != null && row[names[j]] !== "") return apiNum(row[names[j]]);
+              }
+              return 0;
+            }
+            var topRef = data && !Array.isArray(data) ? data.ygea : null;
+            var refVal = pick(r, ["ref", "ygea_ref"]);
+            if (!refVal && topRef != null) {
+              refVal = typeof topRef === "object" ? apiNum(topRef.sell || topRef.price || topRef.value) : apiNum(topRef);
+            }
+            var latest = {
+              oldSell: pick(r, ["sell16", "16pe_old_sell"]), oldBuy: pick(r, ["buy16", "16pe_old_buy"]),
+              newSell: pick(r, ["sellNew16", "16pe_new_sell"]), newBuy: pick(r, ["buyNew16", "16pe_new_buy"]),
+              s15Sell: pick(r, ["sell15", "15pe_sell"]), s15Buy: pick(r, ["buy15", "15pe_buy"]),
+              ref: refVal,
+              date: r.date == null ? "" : String(r.date),
+              time: r.time == null ? "" : String(r.time)
+            };
+            if (!latest.oldSell && !latest.newSell && !latest.s15Sell && !latest.ref) throw new Error("no prices");
+            market.latest = latest;
+            showPrice(market.oldSell, latest.oldSell);
+            showPrice(market.oldBuy, latest.oldBuy);
+            showPrice(market.newSell, latest.newSell);
+            showPrice(market.newBuy, latest.newBuy);
+            showPrice(market.s15Sell, latest.s15Sell);
+            showPrice(market.s15Buy, latest.s15Buy);
+            showPrice(market.ref, latest.ref);
+            market.status.hidden = true;
+            market.rows.hidden = false;
+            var when = (latest.date + " " + latest.time).trim();
+            market.meta.textContent = when ? "နောက်ဆုံး update: " + when : "";
+            market.meta.hidden = !when;
+          })
+          .catch(function () {
+            // ဖတ်မရရင်လည်း တွက်စက်ကို မပိတ်ဘူး — လက်တိုက် ထည့်သုံးလို့ ရနေမယ်
+            market.latest = null;
+            market.rows.hidden = true;
+            market.meta.hidden = true;
+            market.status.hidden = false;
+            market.status.classList.add("is-error");
+            market.statusText.textContent = "ဈေး မရရှိနိုင်ပါ — ကိုယ်တိုင် ထည့်ပါ";
+          })
+          .then(function () {
+            market.refresh.disabled = false;
+            // ဈေးရပြီး / မရပြီး — loading icon ပျောက်သွားမယ်
+            market.loading.hidden = true;
+            if (loadingAnim) { try { loadingAnim.stop(); } catch (e) {} }
+          });
+      }
+
+      market.refresh.addEventListener("click", fetchMarket);
+      // နှိပ်တိုင်း refresh icon တစ်ခါ လှည့်တယ် (click-replay)
+      market.refresh.addEventListener("click", function () {
+        if (refreshAnim) { try { refreshAnim.goToAndPlay(0, true); } catch (e) {} }
+      });
+      $("useOld").addEventListener("click", function () { if (market.latest) applyMarketPrice(market.latest.oldSell, "p16"); });
+      $("useNew").addEventListener("click", function () { if (market.latest) applyMarketPrice(market.latest.newSell, "p16"); });
+      $("use15").addEventListener("click", function () { if (market.latest) applyMarketPrice(market.latest.s15Sell, "p15"); });
+      fetchMarket();
+    </script>
+  </body>
+</html>
