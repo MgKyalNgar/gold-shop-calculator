@@ -202,6 +202,21 @@
       .market-credit { margin-top: 4px; font-size: .8rem; color: var(--ink-soft); }
       .market-credit a { color: var(--gold); font-weight: 600; }
 
+      /* ---------- Trade mode switch (ဝယ် / ရောင်း) ---------- */
+      .trade-switch-wrap { margin-top: 12px; }
+      .trade-switch-wrap .field-label { margin-bottom: 6px; }
+      .trade-switch { margin-bottom: 0; }
+      .trade-hint { font-size: .8rem; color: var(--ink-soft); margin-top: 6px; }
+      .trade-hint b { color: var(--gold); }
+      /* ရွေးထားတဲ့ ဈေးကို market row မှာ ထင်ရှားအောင် ပြတယ် */
+      .market-rows .m-prices .sell-val, .market-rows .m-prices .buy-val { transition: opacity .15s ease, color .15s ease; }
+      .market-rows.mode-sell .sell-val { color: var(--gold); font-weight: 700; }
+      .market-rows.mode-sell .buy-val { opacity: .62; }
+      .market-rows.mode-buy .buy-val { color: var(--gold); font-weight: 700; }
+      .market-rows.mode-buy .buy-wrap { color: var(--ink); }
+      .market-rows.mode-buy .sell-val { opacity: .62; font-weight: 500; color: var(--ink-soft); }
+      .market-rows.mode-buy .sell-val b { color: var(--ink-soft); }
+
       /* ---------- Type chips ---------- */
       .chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .chip {
@@ -322,7 +337,7 @@
         </div>
         <h1>ရွှေဆိုင် ဈေးတွက်စက်</h1>
         <p class="sub">ကျပ်သား · ပဲ · ရွေး · ဂရမ် (g) — ယူနစ် နှစ်မျိုးလုံးဖြင့် တွက်ချက်သည်</p>
-        <span class="beta">BETA 3</span>
+        <span class="beta">BETA 5</span>
         <div class="rule" aria-hidden="true"></div>
       </header>
 
@@ -334,7 +349,7 @@
           <input class="num" type="number" id="price" inputmode="decimal" min="0" step="any" placeholder="ဥပမာ 10000000" />
           <span class="unit">ကျပ်</span>
         </div>
-        <p class="hint">ဆိုင်ရဲ့ ဒီနေ့ တစ်ကျပ်သား ရောင်းဈေးကို ထည့်ပါ။ အမျိုးအစားအလိုက် ဈေးကို အလိုအလျောက် တွက်ပေးမည်။</p>
+        <p class="hint" id="priceHint">ဆိုင်ရဲ့ ဒီနေ့ တစ်ကျပ်သား ရောင်းဈေးကို ထည့်ပါ။ အမျိုးအစားအလိုက် ဈေးကို အလိုအလျောက် တွက်ပေးမည်။</p>
 
         <!-- ဈေးကွက် ပေါက်ဈေး (myanmargoldprice.com API) -->
         <div class="market" aria-labelledby="h-market">
@@ -342,22 +357,30 @@
             <span class="market-title" id="h-market"><span class="live-dot" aria-hidden="true"></span>ဈေးကွက် ပေါက်ဈေး</span>
             <button type="button" class="refresh-btn" id="marketRefresh"><span class="lottie-slot" id="lotRefresh" aria-hidden="true"></span>ပြန်ဖတ်မယ်</button>
           </div>
+          <div class="trade-switch-wrap">
+            <span class="field-label" id="tradeLabel">ဝယ်မှာလား / ရောင်းမှာလား — သုံးမယ့်ဈေး ရွေးပါ</span>
+            <div class="unit-switch trade-switch" role="group" aria-labelledby="tradeLabel">
+              <button type="button" id="tradeSell" aria-pressed="true">ရောင်းဈေး သုံးမယ်<small>ဝယ်သူ ဝယ်ရင် — ဆိုင်က ရောင်းတဲ့ဈေး</small></button>
+              <button type="button" id="tradeBuy" aria-pressed="false">ဝယ်ဈေး သုံးမယ်<small>ရောင်းသူ ရောင်းရင် — ဆိုင်က ဝယ်တဲ့ဈေး</small></button>
+            </div>
+            <p class="trade-hint" id="tradeHint">အခု <b>ရောင်းဈေး</b> ကို သုံးနေပါတယ် — “ဒီဈေးသုံးမယ်” နှိပ်ရင် ရောင်းဈေး ဝင်သွားမယ်။</p>
+          </div>
           <p class="market-status" id="marketStatus" role="status"><span class="lottie-slot" id="lotLoading" aria-hidden="true" hidden></span><span id="marketStatusText">ဈေးနှုန်းများ ဖတ်နေသည်…</span></p>
-          <div class="market-rows" id="marketRows" hidden>
+          <div class="market-rows mode-sell" id="marketRows" hidden>
             <div class="market-row">
               <span class="m-label">၁၆ ပဲ စနစ်ဟောင်း</span>
-              <span class="m-prices">ရောင်း <b class="num" id="mOldSell">–</b> ကျပ်<br /><span class="buy">ဝယ် <span class="num" id="mOldBuy">–</span> ကျပ်</span></span>
-              <button type="button" class="use-btn" id="useOld">ဒီဈေးသုံးမယ်</button>
+              <span class="m-prices"><span class="sell-val">ရောင်း <b class="num" id="mOldSell">–</b> ကျပ်</span><br /><span class="buy buy-wrap">ဝယ် <span class="num buy-val" id="mOldBuy">–</span> ကျပ်</span></span>
+              <button type="button" class="use-btn" data-use="old" id="useOld">ရောင်းဈေးသုံးမယ်</button>
             </div>
             <div class="market-row">
               <span class="m-label">၁၆ ပဲ စနစ်သစ်</span>
-              <span class="m-prices">ရောင်း <b class="num" id="mNewSell">–</b> ကျပ်<br /><span class="buy">ဝယ် <span class="num" id="mNewBuy">–</span> ကျပ်</span></span>
-              <button type="button" class="use-btn" id="useNew">ဒီဈေးသုံးမယ်</button>
+              <span class="m-prices"><span class="sell-val">ရောင်း <b class="num" id="mNewSell">–</b> ကျပ်</span><br /><span class="buy buy-wrap">ဝယ် <span class="num buy-val" id="mNewBuy">–</span> ကျပ်</span></span>
+              <button type="button" class="use-btn" data-use="new" id="useNew">ရောင်းဈေးသုံးမယ်</button>
             </div>
             <div class="market-row">
               <span class="m-label">၁၅ ပဲ</span>
-              <span class="m-prices">ရောင်း <b class="num" id="m15Sell">–</b> ကျပ်<br /><span class="buy">ဝယ် <span class="num" id="m15Buy">–</span> ကျပ်</span></span>
-              <button type="button" class="use-btn" id="use15">ဒီဈေးသုံးမယ်</button>
+              <span class="m-prices"><span class="sell-val">ရောင်း <b class="num" id="m15Sell">–</b> ကျပ်</span><br /><span class="buy buy-wrap">ဝယ် <span class="num buy-val" id="m15Buy">–</span> ကျပ်</span></span>
+              <button type="button" class="use-btn" data-use="s15" id="use15">ရောင်းဈေးသုံးမယ်</button>
             </div>
             <div class="market-row">
               <span class="m-label">YGEA ရည်ညွှန်းဈေး</span>
@@ -459,7 +482,7 @@
         <p class="hint">ပေါက်ဈေး ထည့်လိုက်တာနဲ့ ဇယား အလိုအလျောက် ပြည့်လာမည်။</p>
       </section>
 
-      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 3</span></footer>
+      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 5</span></footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie.min.js"></script>
@@ -477,6 +500,7 @@
       ];
       var selected = TYPES[0];
       var weightMode = "my"; // "my" = ကျပ်/ပဲ/ရွေး, "gram" = ဂရမ်
+      var tradeMode = "sell"; // "sell" = ရောင်းဈေး သုံးမယ်, "buy" = ဝယ်ဈေး သုံးမယ်
 
       var $ = function (id) { return document.getElementById(id); };
       var els = {
@@ -595,7 +619,7 @@
         els.switchMy.setAttribute("aria-pressed", mode === "my" ? "true" : "false");
         els.switchGram.setAttribute("aria-pressed", mode === "gram" ? "true" : "false");
         calc();
-        if (mode === "gram") els.gram.focus();
+        // ဂရမ် (g) ရွေးတိုင်း cursor အလိုအလျောက် မဝင်အောင် — auto-focus မလုပ်ဘူး
       }
 
       els.switchMy.addEventListener("click", function () { setWeightMode("my"); });
@@ -717,16 +741,47 @@
         el.textContent = v > 0 ? fmt(v) : "–";
       }
 
-      function applyMarketPrice(sellPrice, typeId) {
-        if (!(sellPrice > 0)) return;
+      /* ---------- ဝယ် / ရောင်း Switch ---------- */
+      var tradeSellBtn = $("tradeSell"), tradeBuyBtn = $("tradeBuy"),
+          tradeHintEl = $("tradeHint"), priceHintEl = $("priceHint");
+      function setTradeMode(mode) {
+        tradeMode = mode === "buy" ? "buy" : "sell";
+        var isSell = tradeMode === "sell";
+        if (tradeSellBtn) tradeSellBtn.setAttribute("aria-pressed", isSell ? "true" : "false");
+        if (tradeBuyBtn) tradeBuyBtn.setAttribute("aria-pressed", isSell ? "false" : "true");
+        var rowsEl = $("marketRows");
+        if (rowsEl) {
+          rowsEl.classList.toggle("mode-sell", isSell);
+          rowsEl.classList.toggle("mode-buy", !isSell);
+        }
+        var label = isSell ? "ရောင်းဈေး" : "ဝယ်ဈေး";
+        if (tradeHintEl) tradeHintEl.innerHTML = "အခု <b>" + label + "</b> ကို သုံးနေပါတယ် — “ဒီဈေးသုံးမယ်” နှိပ်ရင် " + label + " ဝင်သွားမယ်။";
+        if (priceHintEl) priceHintEl.textContent = isSell
+          ? "ဆိုင်ရဲ့ ဒီနေ့ တစ်ကျပ်သား ရောင်းဈေးကို ထည့်ပါ။ အမျိုးအစားအလိုက် ဈေးကို အလိုအလျောက် တွက်ပေးမည်။"
+          : "ဆိုင်ရဲ့ ဒီနေ့ တစ်ကျပ်သား ဝယ်ဈေးကို ထည့်ပါ။ အမျိုးအစားအလိုက် ဈေးကို အလိုအလျောက် တွက်ပေးမည်။";
+        var useBtns = document.querySelectorAll(".use-btn[data-use]");
+        for (var i = 0; i < useBtns.length; i++) useBtns[i].textContent = label + "သုံးမယ်";
+      }
+      if (tradeSellBtn) tradeSellBtn.addEventListener("click", function () { setTradeMode("sell"); });
+      if (tradeBuyBtn) tradeBuyBtn.addEventListener("click", function () { setTradeMode("buy"); });
+
+      function applyMarketPrice(priceValue, typeId) {
+        if (!(priceValue > 0)) return;
         var t = typeById(typeId);
         // ဈေးအကွက်က ၁၆ ပဲ အခြေခံဈေး ဖြစ်လို့ — ရွေးထားတဲ့ အမျိုးအစားရဲ့
-        // တစ်ကျပ်သားဈေးက ဈေးကွက်ရောင်းဈေးနဲ့ အတိအကျ တူအောင် အခြေခံဈေးကို ပြန်တွက်ထည့်တယ်
-        // (ဥပမာ ၁၅ ပဲ ဆိုရင် အခြေခံဈေး = ရောင်းဈေး × 16/15)
-        els.price.value = Math.round(sellPrice / t.frac);
+        // တစ်ကျပ်သားဈေးက ရွေးထားတဲ့ ဈေးကွက်ဈေး (ရောင်း/ဝယ်) နဲ့ အတိအကျ တူအောင် အခြေခံဈေးကို ပြန်တွက်ထည့်တယ်
+        // (ဥပမာ ၁၅ ပဲ ဆိုရင် အခြေခံဈေး = ရွေးထားတဲ့ဈေး × 16/15)
+        els.price.value = Math.round(priceValue / t.frac);
         selectType(t);
         calc();
         els.price.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+      function marketPriceFor(kind) {
+        if (!market.latest) return 0;
+        if (kind === "old") return tradeMode === "buy" ? market.latest.oldBuy : market.latest.oldSell;
+        if (kind === "new") return tradeMode === "buy" ? market.latest.newBuy : market.latest.newSell;
+        if (kind === "s15") return tradeMode === "buy" ? market.latest.s15Buy : market.latest.s15Sell;
+        return 0;
       }
 
       function fetchMarket() {
@@ -811,9 +866,10 @@
       market.refresh.addEventListener("click", function () {
         if (refreshAnim) { try { refreshAnim.goToAndPlay(0, true); } catch (e) {} }
       });
-      $("useOld").addEventListener("click", function () { if (market.latest) applyMarketPrice(market.latest.oldSell, "p16"); });
-      $("useNew").addEventListener("click", function () { if (market.latest) applyMarketPrice(market.latest.newSell, "p16"); });
-      $("use15").addEventListener("click", function () { if (market.latest) applyMarketPrice(market.latest.s15Sell, "p15"); });
+      $("useOld").addEventListener("click", function () { applyMarketPrice(marketPriceFor("old"), "p16"); });
+      $("useNew").addEventListener("click", function () { applyMarketPrice(marketPriceFor("new"), "p16"); });
+      $("use15").addEventListener("click", function () { applyMarketPrice(marketPriceFor("s15"), "p15"); });
+      setTradeMode("sell");
       fetchMarket();
     </script>
   </body>
