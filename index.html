@@ -305,20 +305,20 @@
         content: "";
         position: absolute;
         top: 50%; left: 50%;
-        width: 80px;
+        width: 120px;
         /* Bar အရှည် = frame အကျယ် + အမြင့် (W + H) — ထောင့်စွန်းတွေ မလွတ်အောင်၊
            cqw မရတဲ့ browser အတွက် 300% က fallback */
         height: 300%;
         height: calc(100% + 100cqw);
-        background: linear-gradient(180deg, #ffd94d, #b8860b);
+        background: linear-gradient(180deg, #ffe66d, #ffd94d 35%, #e8b91f 60%, #b8860b 100%);
         transform: translate(-50%, -50%);
-        animation: resultBorderSpin 3s linear infinite;
+        animation: resultBorderSpin 10s linear infinite;
         z-index: 0;
       }
       .result::after {
         content: "";
         position: absolute;
-        inset: 5px;
+        inset: 3px;
         background: var(--result-bg);
         border-radius: 10px;
         z-index: 1;
@@ -386,7 +386,7 @@
         </div>
         <h1>ရွှေဆိုင် ဈေးတွက်စက်</h1>
         <p class="sub">ကျပ်သား · ပဲ · ရွေး · ဂရမ် (g) — ယူနစ် နှစ်မျိုးလုံးဖြင့် တွက်ချက်သည်</p>
-        <span class="beta">BETA 7</span>
+        <span class="beta">BETA 8</span>
         <div class="rule" aria-hidden="true"></div>
       </header>
 
@@ -530,7 +530,7 @@
         <p class="hint">ပေါက်ဈေး ထည့်လိုက်တာနဲ့ ဇယား အလိုအလျောက် ပြည့်လာမည်။</p>
       </section>
 
-      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 7</span></footer>
+      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 8</span></footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie.min.js"></script>
