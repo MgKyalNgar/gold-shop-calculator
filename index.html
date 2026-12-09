@@ -202,12 +202,27 @@
       .market-credit { margin-top: 4px; font-size: .8rem; color: var(--ink-soft); }
       .market-credit a { color: var(--gold); font-weight: 600; }
 
-      /* ---------- Trade mode switch (ဝယ် / ရောင်း) ---------- */
-      .trade-switch-wrap { margin-top: 12px; }
-      .trade-switch-wrap .field-label { margin-bottom: 6px; }
-      .trade-switch { margin-bottom: 0; }
-      .trade-hint { font-size: .8rem; color: var(--ink-soft); margin-top: 6px; }
-      .trade-hint b { color: var(--gold); }
+      /* ---------- Trade mode switch (ရောင်း / ဝယ်) — သေးသေးလေး ---------- */
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+      .card-head h2 { margin-bottom: 0; }
+      .mode-toggle { display: flex; align-items: center; gap: 7px; flex: none; }
+      .mode-word { font-size: .8rem; font-weight: 600; color: var(--ink-soft); transition: color .15s ease; white-space: nowrap; }
+      .mode-word.on { color: var(--gold); font-weight: 700; }
+      .mini-switch {
+        width: 44px; height: 24px; min-height: 24px; padding: 0; border-radius: 999px;
+        border: 1.5px solid var(--field-edge); background: var(--field);
+        position: relative; cursor: pointer; flex: none;
+      }
+      .mini-switch .knob {
+        position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%;
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        box-shadow: 0 2px 6px rgba(150, 105, 10, .35);
+        transition: left .18s ease;
+      }
+      .mini-switch[aria-checked="true"] .knob { left: 22px; }
+      @media (prefers-reduced-motion: reduce) {
+        .mini-switch .knob { transition: none; }
+      }
       /* ရွေးထားတဲ့ ဈေးကို market row မှာ ထင်ရှားအောင် ပြတယ် */
       .market-rows .m-prices .sell-val, .market-rows .m-prices .buy-val { transition: opacity .15s ease, color .15s ease; }
       .market-rows.mode-sell .sell-val { color: var(--gold); font-weight: 700; }
@@ -337,13 +352,20 @@
         </div>
         <h1>ရွှေဆိုင် ဈေးတွက်စက်</h1>
         <p class="sub">ကျပ်သား · ပဲ · ရွေး · ဂရမ် (g) — ယူနစ် နှစ်မျိုးလုံးဖြင့် တွက်ချက်သည်</p>
-        <span class="beta">BETA 5</span>
+        <span class="beta">BETA 6</span>
         <div class="rule" aria-hidden="true"></div>
       </header>
 
       <!-- ပေါက်ဈေး -->
       <section class="card" aria-labelledby="h-price">
-        <h2 id="h-price"><span class="dot"></span>ဒီနေ့ ပေါက်ဈေး</h2>
+        <div class="card-head">
+          <h2 id="h-price"><span class="dot"></span>ဒီနေ့ ပေါက်ဈေး</h2>
+          <div class="mode-toggle" role="group" aria-label="သုံးမယ့်ဈေး ရွေးရန်">
+            <span class="mode-word on" id="modeSellWord">ရောင်းဈေး</span>
+            <button type="button" class="mini-switch" id="tradeSwitch" role="switch" aria-checked="false" aria-label="ရောင်းဈေး နှင့် ဝယ်ဈေး ပြောင်းရန်"><span class="knob" aria-hidden="true"></span></button>
+            <span class="mode-word" id="modeBuyWord">ဝယ်ဈေး</span>
+          </div>
+        </div>
         <label class="field-label" for="price">အခေါက်ရွှေ (၁၆ ပဲ / 24K) — တစ်ကျပ်သား ဈေး</label>
         <div class="price-input">
           <input class="num" type="number" id="price" inputmode="decimal" min="0" step="any" placeholder="ဥပမာ 10000000" />
@@ -356,14 +378,6 @@
           <div class="market-head">
             <span class="market-title" id="h-market"><span class="live-dot" aria-hidden="true"></span>ဈေးကွက် ပေါက်ဈေး</span>
             <button type="button" class="refresh-btn" id="marketRefresh"><span class="lottie-slot" id="lotRefresh" aria-hidden="true"></span>ပြန်ဖတ်မယ်</button>
-          </div>
-          <div class="trade-switch-wrap">
-            <span class="field-label" id="tradeLabel">ဝယ်မှာလား / ရောင်းမှာလား — သုံးမယ့်ဈေး ရွေးပါ</span>
-            <div class="unit-switch trade-switch" role="group" aria-labelledby="tradeLabel">
-              <button type="button" id="tradeSell" aria-pressed="true">ရောင်းဈေး သုံးမယ်<small>ဝယ်သူ ဝယ်ရင် — ဆိုင်က ရောင်းတဲ့ဈေး</small></button>
-              <button type="button" id="tradeBuy" aria-pressed="false">ဝယ်ဈေး သုံးမယ်<small>ရောင်းသူ ရောင်းရင် — ဆိုင်က ဝယ်တဲ့ဈေး</small></button>
-            </div>
-            <p class="trade-hint" id="tradeHint">အခု <b>ရောင်းဈေး</b> ကို သုံးနေပါတယ် — “ဒီဈေးသုံးမယ်” နှိပ်ရင် ရောင်းဈေး ဝင်သွားမယ်။</p>
           </div>
           <p class="market-status" id="marketStatus" role="status"><span class="lottie-slot" id="lotLoading" aria-hidden="true" hidden></span><span id="marketStatusText">ဈေးနှုန်းများ ဖတ်နေသည်…</span></p>
           <div class="market-rows mode-sell" id="marketRows" hidden>
@@ -482,7 +496,7 @@
         <p class="hint">ပေါက်ဈေး ထည့်လိုက်တာနဲ့ ဇယား အလိုအလျောက် ပြည့်လာမည်။</p>
       </section>
 
-      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 5</span></footer>
+      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 6</span></footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie.min.js"></script>
@@ -741,29 +755,29 @@
         el.textContent = v > 0 ? fmt(v) : "–";
       }
 
-      /* ---------- ဝယ် / ရောင်း Switch ---------- */
-      var tradeSellBtn = $("tradeSell"), tradeBuyBtn = $("tradeBuy"),
-          tradeHintEl = $("tradeHint"), priceHintEl = $("priceHint");
+      /* ---------- ရောင်း / ဝယ် Switch (သေးသေးလေး) ---------- */
+      var tradeSwitch = $("tradeSwitch"),
+          modeSellWord = $("modeSellWord"), modeBuyWord = $("modeBuyWord"),
+          priceHintEl = $("priceHint");
       function setTradeMode(mode) {
         tradeMode = mode === "buy" ? "buy" : "sell";
         var isSell = tradeMode === "sell";
-        if (tradeSellBtn) tradeSellBtn.setAttribute("aria-pressed", isSell ? "true" : "false");
-        if (tradeBuyBtn) tradeBuyBtn.setAttribute("aria-pressed", isSell ? "false" : "true");
+        if (tradeSwitch) tradeSwitch.setAttribute("aria-checked", isSell ? "false" : "true");
+        if (modeSellWord) modeSellWord.classList.toggle("on", isSell);
+        if (modeBuyWord) modeBuyWord.classList.toggle("on", !isSell);
         var rowsEl = $("marketRows");
         if (rowsEl) {
           rowsEl.classList.toggle("mode-sell", isSell);
           rowsEl.classList.toggle("mode-buy", !isSell);
         }
         var label = isSell ? "ရောင်းဈေး" : "ဝယ်ဈေး";
-        if (tradeHintEl) tradeHintEl.innerHTML = "အခု <b>" + label + "</b> ကို သုံးနေပါတယ် — “ဒီဈေးသုံးမယ်” နှိပ်ရင် " + label + " ဝင်သွားမယ်။";
         if (priceHintEl) priceHintEl.textContent = isSell
           ? "ဆိုင်ရဲ့ ဒီနေ့ တစ်ကျပ်သား ရောင်းဈေးကို ထည့်ပါ။ အမျိုးအစားအလိုက် ဈေးကို အလိုအလျောက် တွက်ပေးမည်။"
           : "ဆိုင်ရဲ့ ဒီနေ့ တစ်ကျပ်သား ဝယ်ဈေးကို ထည့်ပါ။ အမျိုးအစားအလိုက် ဈေးကို အလိုအလျောက် တွက်ပေးမည်။";
         var useBtns = document.querySelectorAll(".use-btn[data-use]");
         for (var i = 0; i < useBtns.length; i++) useBtns[i].textContent = label + "သုံးမယ်";
       }
-      if (tradeSellBtn) tradeSellBtn.addEventListener("click", function () { setTradeMode("sell"); });
-      if (tradeBuyBtn) tradeBuyBtn.addEventListener("click", function () { setTradeMode("buy"); });
+      if (tradeSwitch) tradeSwitch.addEventListener("click", function () { setTradeMode(tradeMode === "sell" ? "buy" : "sell"); });
 
       function applyMarketPrice(priceValue, typeId) {
         if (!(priceValue > 0)) return;
