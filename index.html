@@ -201,16 +201,24 @@
       .market-rows { margin-top: 8px; display: grid; gap: 6px; }
       .market-rows[hidden] { display: none; }
       .market-row {
-        display: grid; grid-template-columns: 1fr auto;
+        display: grid; grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas: "label btn" "prices btn";
         align-items: center; column-gap: 10px; row-gap: 1px;
         background: var(--gold-pale); border: 1px solid var(--field-edge);
         border-radius: 10px; padding: 8px 10px;
       }
       .market-row .m-label { grid-area: label; font-weight: 700; font-size: .9rem; }
-      .market-row .m-prices { grid-area: prices; font-size: .9rem; line-height: 1.4; }
-      .market-row .m-prices b { color: var(--gold); }
-      .market-row .m-prices .buy { color: var(--ink-soft); }
+      /* "ရောင်း 10,486,000 ကျပ်" တစ်ကြောင်းတည်း — "ကျပ်" နောက်ကြောင်း မဆင်းရ */
+      .market-row .m-prices { grid-area: prices; font-size: .9rem; line-height: 1.45; white-space: nowrap; }
+      .market-row .sell-wrap, .market-row .buy-wrap { white-space: nowrap; }
+      /* ဈေးဂဏန်းပဲ ထင်ရှားရမယ် — "ရောင်း/ဝယ်" နဲ့ "ကျပ်" က Bold မဟုတ်၊ အရောင်ဖျော့ သေးသေးလေး */
+      .market-row .m-prices .m-tag,
+      .market-row .m-prices .m-unit {
+        color: var(--ink-soft); font-weight: 500; font-size: .82rem;
+      }
+      .market-row .m-prices .num {
+        font-size: 1rem; font-weight: 700; color: var(--ink);
+      }
       .use-btn {
         font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
         padding: 6px 11px; min-height: 44px; border-radius: 999px; border: 0;
@@ -254,14 +262,18 @@
       @media (prefers-reduced-motion: reduce) {
         .mini-switch .knob { transition: none; }
       }
-      /* ရွေးထားတဲ့ ဈေးကို market row မှာ ထင်ရှားအောင် ပြတယ် */
-      .market-rows .m-prices .sell-val, .market-rows .m-prices .buy-val { transition: opacity .15s ease, color .15s ease; }
-      .market-rows.mode-sell .sell-val { color: var(--gold); font-weight: 700; }
-      .market-rows.mode-sell .buy-val { opacity: .62; }
-      .market-rows.mode-buy .buy-val { color: var(--gold); font-weight: 700; }
-      .market-rows.mode-buy .buy-wrap { color: var(--ink); }
-      .market-rows.mode-buy .sell-val { opacity: .62; font-weight: 500; color: var(--ink-soft); }
-      .market-rows.mode-buy .sell-val b { color: var(--ink-soft); }
+      /* ရွေးထားတဲ့ ဈေးဂဏန်းကိုပဲ ရွှေရောင် Bold နဲ့ ထင်ရှားအောင် ပြတယ် —
+         မရွေးတဲ့ ဈေးဂဏန်းက အရောင်ဖျော့၊ label/ကျပ် က အမြဲ ပုံမှန်ပဲ */
+      .market-rows .m-prices .sell-val, .market-rows .m-prices .buy-val { transition: color .15s ease; }
+      /* ဈေးဂဏန်း နှစ်ခုလုံး Bold အမြဲရှိ — ရွေးထားတာက ရွှေရောင်၊ မရွေးတာက အရောင်ဖျော့ပဲ ကွာတယ် */
+      .market-rows .m-prices .sell-val,
+      .market-rows .m-prices .buy-val,
+      .market-row .m-prices .ref-val { font-weight: 700; }
+      .market-rows.mode-sell .sell-val { color: var(--gold); }
+      .market-rows.mode-sell .buy-val { color: var(--ink-soft); }
+      .market-rows.mode-buy .buy-val { color: var(--gold); }
+      .market-rows.mode-buy .sell-val { color: var(--ink-soft); }
+      .market-row .m-prices .ref-val { color: var(--gold); }
 
       /* ---------- Type chips ---------- */
       .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -441,6 +453,24 @@
       .beta-foot { font-size: .72rem; letter-spacing: .05em; font-weight: 600; }
       .empty-note { text-align: center; color: var(--result-soft); padding: 2px 16px 12px; font-size: .9rem; }
 
+      /* ဖုန်းမှာ ခလုတ်က ဈေးတန်းတွေနဲ့ ဘေးချင်းယှဉ်ပဲ ရှိမယ် (အပေါ် မရွှေ့ဘူး) —
+         "ရောင်း 10,486,000 ကျပ်" တစ်ကြောင်းတည်း ဖြစ်ဖို့ ခလုတ် padding ကျဉ်းပြီး
+         ခလုတ်စာနဲ့ ဈေးဂဏန်း font ကို နည်းနည်း လျှော့ထားတယ် */
+      @media (max-width: 480px) {
+        .market-row { column-gap: 8px; padding: 8px 9px; }
+        .market-row .use-btn { font-size: .78rem; padding: 6px 10px; }
+        .market-row .m-prices .num { font-size: .95rem; }
+        .market-row .m-prices .m-tag,
+        .market-row .m-prices .m-unit { font-size: .8rem; }
+      }
+      @media (max-width: 400px) {
+        .market-row { column-gap: 7px; padding: 7px 8px; }
+        .market-row .m-label { font-size: .86rem; }
+        .market-row .use-btn { font-size: .72rem; padding: 5px 7px; }
+        .market-row .m-prices .num { font-size: .88rem; }
+        .market-row .m-prices .m-tag,
+        .market-row .m-prices .m-unit { font-size: .76rem; }
+      }
       @media (max-width: 420px) {
         .total { font-size: 1.75rem; }
         .weight-grid { gap: 8px; }
@@ -464,7 +494,7 @@
           <div class="brand-text">
             <div class="title-row">
               <h1>ရွှေဆိုင် ဈေးတွက်စက်</h1>
-              <span class="beta">BETA 13</span>
+              <span class="beta">BETA 16</span>
             </div>
             <p class="sub">ကျပ်သား · ပဲ · ရွေး · ဂရမ် (g)</p>
           </div>
@@ -500,22 +530,22 @@
           <div class="market-rows mode-sell" id="marketRows" hidden>
             <div class="market-row">
               <span class="m-label">၁၆ ပဲ စနစ်ဟောင်း</span>
-              <span class="m-prices"><span class="sell-val">ရောင်း <b class="num" id="mOldSell">–</b> ကျပ်</span><br /><span class="buy buy-wrap">ဝယ် <span class="num buy-val" id="mOldBuy">–</span> ကျပ်</span></span>
+              <span class="m-prices"><span class="sell-wrap"><span class="m-tag">ရောင်း</span> <b class="num sell-val" id="mOldSell">–</b> <span class="m-unit">ကျပ်</span></span><br /><span class="buy-wrap"><span class="m-tag">ဝယ်</span> <span class="num buy-val" id="mOldBuy">–</span> <span class="m-unit">ကျပ်</span></span></span>
               <button type="button" class="use-btn" data-use="old" id="useOld">ရောင်းဈေးသုံးမယ်</button>
             </div>
             <div class="market-row">
               <span class="m-label">၁၆ ပဲ စနစ်သစ်</span>
-              <span class="m-prices"><span class="sell-val">ရောင်း <b class="num" id="mNewSell">–</b> ကျပ်</span><br /><span class="buy buy-wrap">ဝယ် <span class="num buy-val" id="mNewBuy">–</span> ကျပ်</span></span>
+              <span class="m-prices"><span class="sell-wrap"><span class="m-tag">ရောင်း</span> <b class="num sell-val" id="mNewSell">–</b> <span class="m-unit">ကျပ်</span></span><br /><span class="buy-wrap"><span class="m-tag">ဝယ်</span> <span class="num buy-val" id="mNewBuy">–</span> <span class="m-unit">ကျပ်</span></span></span>
               <button type="button" class="use-btn" data-use="new" id="useNew">ရောင်းဈေးသုံးမယ်</button>
             </div>
             <div class="market-row">
               <span class="m-label">၁၅ ပဲ</span>
-              <span class="m-prices"><span class="sell-val">ရောင်း <b class="num" id="m15Sell">–</b> ကျပ်</span><br /><span class="buy buy-wrap">ဝယ် <span class="num buy-val" id="m15Buy">–</span> ကျပ်</span></span>
+              <span class="m-prices"><span class="sell-wrap"><span class="m-tag">ရောင်း</span> <b class="num sell-val" id="m15Sell">–</b> <span class="m-unit">ကျပ်</span></span><br /><span class="buy-wrap"><span class="m-tag">ဝယ်</span> <span class="num buy-val" id="m15Buy">–</span> <span class="m-unit">ကျပ်</span></span></span>
               <button type="button" class="use-btn" data-use="s15" id="use15">ရောင်းဈေးသုံးမယ်</button>
             </div>
             <div class="market-row">
               <span class="m-label">YGEA ရည်ညွှန်းဈေး</span>
-              <span class="m-prices"><b class="num" id="mRef">–</b> ကျပ်</span>
+              <span class="m-prices"><b class="num ref-val" id="mRef">–</b> <span class="m-unit">ကျပ်</span></span>
             </div>
           </div>
           <p class="market-meta" id="marketMeta" hidden></p>
@@ -624,7 +654,7 @@
         <p class="hint">ပေါက်ဈေး ထည့်လိုက်တာနဲ့ ဇယား အလိုအလျောက် ပြည့်လာမည်။</p>
       </section>
 
-      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 13</span></footer>
+      <footer>၁ ကျပ်သား = ၁၆ ပဲ = ၁၂၈ ရွေး = 16.3293 ဂရမ် · ဈေးနှုန်းများသည် ထည့်ထားသော ပေါက်ဈေးအပေါ် မူတည်သည်<br /><span class="beta-foot">Beta 16</span></footer>
     </div>
 
     <button type="button" class="sticky-bar" id="stickyBar" aria-label="စုစုပေါင်း ကျသင့်ငွေ အသေးစိတ်သို့ သွားရန်">
